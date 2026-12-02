@@ -1,0 +1,146 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/pedidos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion() ? 'Editar pedido' : 'Nuevo pedido' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="app-container">
+    @if (cargando()) {
+      <div class="app-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <ion-item class="app-field" lines="none">
+          <ion-select
+            label="Cliente"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="Elige un cliente"
+            formControlName="cliente_id"
+          >
+            @for (cliente of clientesOpciones(); track cliente.id) {
+              <ion-select-option [value]="cliente.id">{{ cliente.nombre }} ({{ cliente.tipo }})</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+        <app-field-error [control]="form.controls.cliente_id" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Fecha" labelPlacement="stacked" fill="outline" type="date" formControlName="fecha"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.fecha" />
+
+        <h2 class="ion-padding-top">Productos</h2>
+
+        @if (!esEdicion()) {
+          @if (productosDisponibles().length === 0) {
+            <p class="app-state">No hay productos disponibles para vender.</p>
+          }
+
+          <div formArrayName="productos">
+            @for (renglon of renglones.controls; track renglon; let i = $index) {
+              <div class="renglon" [formGroupName]="i">
+                <ion-item class="app-field" lines="none">
+                  <ion-select
+                    label="Producto {{ i + 1 }}"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    placeholder="Elige un producto"
+                    formControlName="producto_id"
+                  >
+                    @for (producto of productosDisponibles(); track producto.id) {
+                      <ion-select-option [value]="producto.id" [disabled]="elegidoEnOtro(producto.id, i)">
+                        {{ producto.nombre }} · ${{ producto.precio }}
+                      </ion-select-option>
+                    }
+                  </ion-select>
+                </ion-item>
+                <app-field-error [control]="renglon.controls.producto_id" />
+
+                <ion-item class="app-field" lines="none">
+                  <ion-input
+                    label="Cantidad"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    type="number"
+                    inputmode="numeric"
+                    min="1"
+                    max="99"
+                    step="1"
+                    formControlName="cantidad"
+                  ></ion-input>
+                </ion-item>
+                <app-field-error [control]="renglon.controls.cantidad" />
+
+                <ion-item class="app-field" lines="none">
+                  <ion-input
+                    label="Observaciones (opcional)"
+                    labelPlacement="stacked"
+                    fill="outline"
+                    placeholder="Por ejemplo: sin chile"
+                    formControlName="observaciones"
+                  ></ion-input>
+                </ion-item>
+                <app-field-error [control]="renglon.controls.observaciones" />
+
+                @if (renglones.length > 1) {
+                  <ion-button fill="clear" color="danger" size="small" (click)="quitarProducto(i)">
+                    <ion-icon slot="start" name="trash"></ion-icon>
+                    Quitar producto
+                  </ion-button>
+                }
+              </div>
+            }
+          </div>
+          <app-field-error [control]="renglones" />
+
+          <ion-button
+            fill="clear"
+            (click)="agregarProducto()"
+            [disabled]="renglones.length >= productosDisponibles().length"
+          >
+            <ion-icon slot="start" name="add"></ion-icon>
+            Agregar producto
+          </ion-button>
+
+          <p><strong>Total estimado: ${{ totalEstimado() | number: '1.2-2' }}</strong></p>
+        } @else if (pedido(); as p) {
+          <p>Los productos no se pueden cambiar después de registrar el pedido.</p>
+          <ion-list class="app-list">
+            @for (detalle of p.detalles ?? []; track detalle.id) {
+              <ion-item class="app-card" lines="none">
+                <ion-label class="ion-text-wrap">
+                  <h2>{{ detalle.cantidad }} × {{ detalle.producto?.nombre }}</h2>
+                  <p>${{ detalle.precio_unitario }} c/u · Subtotal ${{ detalle.subtotal | number: '1.2-2' }}</p>
+                  @if (detalle.observaciones) {
+                    <p>{{ detalle.observaciones }}</p>
+                  }
+                </ion-label>
+              </ion-item>
+            }
+          </ion-list>
+          <p><strong>Total: ${{ p.total | number: '1.2-2' }}</strong></p>
+        }
+
+        @if (entregado()) {
+          <p class="app-form-error">Este pedido ya fue entregado y el servidor no permite modificarlo.</p>
+        }
+
+        @if (errorGeneral(); as mensaje) {
+          <p class="app-form-error">{{ mensaje }}</p>
+        }
+
+        @if (!entregado()) {
+          <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Guardar' }}
+          </ion-button>
+        }
+      </form>
+    }
+  </div>
+</ion-content>

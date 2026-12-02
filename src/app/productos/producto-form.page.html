@@ -1,0 +1,65 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/productos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ esEdicion() ? 'Editar producto' : 'Nuevo producto' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="app-container">
+    @if (cargando()) {
+      <div class="app-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <ion-item class="app-field" lines="none">
+          <ion-input label="Nombre" labelPlacement="stacked" fill="outline" formControlName="nombre"></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.nombre" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input
+            label="Categoría"
+            labelPlacement="stacked"
+            fill="outline"
+            placeholder="Por ejemplo: Bebida, Comida, Postre"
+            formControlName="categoria"
+          ></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.categoria" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-input
+            label="Precio ($)"
+            labelPlacement="stacked"
+            fill="outline"
+            type="number"
+            inputmode="decimal"
+            min="0"
+            max="9999"
+            step="0.50"
+            formControlName="precio"
+          ></ion-input>
+        </ion-item>
+        <app-field-error [control]="form.controls.precio" />
+
+        <ion-item class="app-field" lines="none">
+          <ion-toggle formControlName="disponible" labelPlacement="start" justify="space-between">
+            Disponible para venta
+          </ion-toggle>
+        </ion-item>
+
+        @if (errorGeneral(); as mensaje) {
+          <p class="app-form-error">{{ mensaje }}</p>
+        }
+
+        <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando...' : 'Guardar' }}
+        </ion-button>
+      </form>
+    }
+  </div>
+</ion-content>

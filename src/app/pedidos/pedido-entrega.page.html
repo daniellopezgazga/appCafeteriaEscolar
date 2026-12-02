@@ -1,0 +1,69 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/pedidos"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Entrega</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="app-container">
+    @if (cargando()) {
+      <div class="app-state">
+        <ion-spinner></ion-spinner>
+      </div>
+    } @else if (pedido(); as p) {
+      <div class="app-state">
+        <h2>{{ p.cliente?.nombre }}</h2>
+        <p>Pedido del {{ p.fecha }}</p>
+      </div>
+
+      <ion-list class="app-list">
+        @for (detalle of p.detalles ?? []; track detalle.id) {
+          <ion-item class="app-card" lines="none">
+            <ion-label class="ion-text-wrap">
+              <h2>{{ detalle.cantidad }} × {{ detalle.producto?.nombre }}</h2>
+              <p>${{ detalle.precio_unitario }} c/u · Subtotal ${{ detalle.subtotal | number: '1.2-2' }}</p>
+              @if (detalle.observaciones) {
+                <p>{{ detalle.observaciones }}</p>
+              }
+            </ion-label>
+          </ion-item>
+        }
+      </ion-list>
+      <p><strong>Total: ${{ p.total | number: '1.2-2' }}</strong></p>
+
+      @if (p.estado === 'entregado') {
+        <div class="app-state">
+          <h2>Pedido entregado</h2>
+          <p>Este pedido ya fue entregado.</p>
+          <ion-button routerLink="/pedidos">Volver al listado</ion-button>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+          <ion-item class="app-field" lines="none">
+            <ion-textarea
+              label="Observaciones de la entrega (opcional)"
+              labelPlacement="stacked"
+              fill="outline"
+              formControlName="observaciones"
+              [autoGrow]="true"
+              rows="2"
+            ></ion-textarea>
+          </ion-item>
+          <app-field-error [control]="form.controls.observaciones" />
+          <p>Si escribes observaciones, reemplazarán las de cada producto del pedido.</p>
+
+          @if (errorGeneral(); as mensaje) {
+            <p class="app-form-error">{{ mensaje }}</p>
+          }
+
+          <ion-button type="submit" expand="block" class="ion-margin-top" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : 'Marcar como entregado' }}
+          </ion-button>
+        </form>
+      }
+    }
+  </div>
+</ion-content>
