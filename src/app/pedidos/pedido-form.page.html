@@ -31,7 +31,7 @@
         <app-field-error [control]="form.controls.cliente_id" />
 
         <ion-item class="app-field" lines="none">
-          <ion-input label="Fecha" labelPlacement="stacked" fill="outline" type="date" formControlName="fecha"></ion-input>
+          <ion-input label="Fecha" labelPlacement="stacked" fill="outline" type="date" formControlName="fecha" [min]="hoy"></ion-input>
         </ion-item>
         <app-field-error [control]="form.controls.fecha" />
 

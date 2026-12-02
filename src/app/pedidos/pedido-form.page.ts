@@ -64,6 +64,7 @@ import { crearFormPedido, crearRenglonProducto } from './pedido-form';
   ],
 })
 export class PedidoFormPage implements OnInit {
+  protected readonly hoy = new Date().toLocaleDateString('en-CA');
   private readonly fb = inject(FormBuilder);
   private readonly pedidos = inject(PedidoService);
   private readonly clientes = inject(ClienteService);
